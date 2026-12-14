@@ -187,6 +187,47 @@
   body.festive .quick-btn { border: 1.5px solid #E7C76F; }
   body.festive .btn-primary { background: #B3262E; }
   @media (prefers-reduced-motion: reduce) { .ny-flake, .ny-bulb { animation: none; } .ny-snow { display: none !important; } }
+  /* НОВОГОДНИЙ ПОДАРОК: экран «сертификат → открытка». Открывается по ссылке ...?startapp=gift или плиткой на главной */
+  .gift-tile { display: none; }
+  body.promo-on .gift-tile { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg,#B3262E,#8E1D24); color: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 20px; cursor: pointer; border: 1.5px solid #E7C76F; }
+  .gift-tile .gt-ico { font-size: 30px; animation: gift-wiggle 2.4s ease-in-out infinite; }
+  .gift-tile b { display: block; font-size: 15px; } .gift-tile span { font-size: 12px; opacity: .85; }
+  @keyframes gift-wiggle { 0%,80%,100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+  .gift-ov { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 30%, #2B7357, #133628 75%); overflow-y: auto; }
+  .gift-ov.show { display: flex; animation: gift-fade .35s ease; }
+  @keyframes gift-fade { from { opacity: 0; } }
+  .gift-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.15); color: #fff; font-size: 22px; cursor: pointer; z-index: 2; }
+  .gift-ov .gsnow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .gift-cert { width: 100%; max-width: 340px; cursor: pointer; text-align: center; color: #3A2A08; z-index: 1; background: linear-gradient(135deg,#F7E3A1 0%,#E7C76F 45%,#F9EBC0 60%,#D9B356 100%); border-radius: 18px; padding: 22px 20px 18px; position: relative; box-shadow: 0 18px 40px rgba(0,0,0,.35); animation: gift-float 3s ease-in-out infinite; overflow: hidden; }
+  .gift-cert:before { content: ""; position: absolute; inset: 8px; border: 1.5px dashed rgba(90,60,10,.45); border-radius: 12px; pointer-events: none; }
+  .gift-cert:after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent); transform: skewX(-20deg); animation: gift-shine 3s ease-in-out infinite; }
+  @keyframes gift-shine { 60%,100% { left: 130%; } }
+  @keyframes gift-float { 50% { transform: translateY(-6px); } }
+  .gift-cert .gc-brand { font-size: 12px; letter-spacing: .12em; font-weight: 800; }
+  .gift-cert .gc-title { font-family: Georgia, serif; font-size: 24px; font-weight: 700; margin-top: 6px; }
+  .gift-cert .gc-box { font-size: 64px; margin: 10px 0 4px; display: inline-block; animation: gift-wiggle 2.4s ease-in-out infinite; }
+  .gift-cert .gc-name { font-size: 14px; } .gift-cert .gc-name b { font-size: 16px; }
+  .gift-cert .gc-tap { margin-top: 14px; display: inline-block; background: #B3262E; color: #fff; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px 20px; animation: gift-pulse 1.6s ease-in-out infinite; }
+  @keyframes gift-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(179,38,46,.18); } }
+  .gift-cert.opening { animation: gift-open .6s ease-in forwards; }
+  @keyframes gift-open { 30% { transform: scale(1.05) rotate(-3deg); } 100% { transform: scale(.2) rotate(8deg); opacity: 0; } }
+  .gift-card { display: none; position: relative; z-index: 1; width: 100%; max-width: 360px; color: #fff; text-align: center; background: radial-gradient(circle at 50% 20%,#2B7357,#1F5C45 50%,#163F31); border: 2px solid #E7C76F; border-radius: 18px; padding: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+  .gift-card.show { display: block; animation: gift-pop .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes gift-pop { from { transform: scale(.3) rotateY(90deg); opacity: 0; } }
+  .gift-card .gk-in { border: 1px solid rgba(242,213,138,.6); border-radius: 13px; padding: 18px 18px 16px; }
+  .gk-kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #F2D58A; font-weight: 700; margin-top: 4px; }
+  .gk-title { font-family: Georgia, serif; font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .gk-amount { font-size: 64px; font-weight: 800; color: #F2D58A; line-height: 1.05; text-shadow: 0 3px 0 #B3262E; margin-top: 6px; }
+  .gk-what { font-size: 15px; margin-top: 2px; }
+  .gk-hello { font-size: 13px; opacity: .9; line-height: 1.45; margin-top: 12px; }
+  .gk-rules { list-style: none; text-align: left; margin-top: 12px; font-size: 13px; }
+  .gk-rules li { padding: 7px 0 7px 22px; border-top: 1px dashed rgba(242,213,138,.45); position: relative; }
+  .gk-rules li:before { content: "✦"; position: absolute; left: 2px; color: #F2D58A; }
+  .gk-code { display: flex; justify-content: space-between; border: 1.5px dashed #E7C76F; border-radius: 10px; padding: 9px 12px; margin-top: 10px; font-size: 13px; }
+  .gk-code b { color: #F2D58A; letter-spacing: .06em; }
+  .gk-btn { width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 12px; background: #B3262E; color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+  .gk-confetti { position: fixed; top: -10px; width: 8px; height: 12px; z-index: 301; pointer-events: none; animation: gk-drop linear forwards; }
+  @keyframes gk-drop { to { transform: translateY(110vh) rotate(720deg); } }
 </style>
 </head>
 <body>
@@ -209,6 +250,30 @@
   <div class="ny-garland" id="ny-garland" aria-hidden="true"></div>
 </div>
 <div class="ny-snow" id="ny-snow" aria-hidden="true"></div>
+<div class="gift-ov" id="gift-ov" onclick="if(event.target===this)closeGift()">
+  <div class="gsnow" id="gift-snow"></div>
+  <button class="gift-close" onclick="closeGift()" aria-label="×">×</button>
+  <div class="gift-cert" id="gift-cert" onclick="openGiftCard()">
+    <div class="gc-brand">ASTER SERVICE</div>
+    <div class="gc-title" id="gc-title"></div>
+    <div class="gc-box">🎁</div>
+    <div class="gc-name" id="gc-name"></div>
+    <div class="gc-tap" id="gc-tap"></div>
+  </div>
+  <div class="gift-card" id="gift-card">
+    <div class="gk-in">
+      <svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L78 40 H64 L86 70 H14 L36 40 H22 Z" fill="#3E8E6C"/><rect x="44" y="70" width="12" height="14" fill="#8A5A2B"/><circle cx="50" cy="6" r="5" fill="#F2D58A"/><circle cx="40" cy="38" r="3" fill="#E0473C"/><circle cx="60" cy="52" r="3" fill="#F2D58A"/><circle cx="34" cy="62" r="3" fill="#F2D58A"/><circle cx="66" cy="64" r="3" fill="#E0473C"/></svg>
+      <div class="gk-kicker" id="gk-kicker"></div>
+      <div class="gk-title" id="gk-title"></div>
+      <div class="gk-amount" id="gk-amount"></div>
+      <div class="gk-what" id="gk-what"></div>
+      <div class="gk-hello" id="gk-hello"></div>
+      <ul class="gk-rules" id="gk-rules"></ul>
+      <div class="gk-code"><span id="gk-code-l"></span><b id="gk-code"></b></div>
+      <button class="gk-btn" id="gk-btn" onclick="closeGift();goTo('schedule')"></button>
+    </div>
+  </div>
+</div>
 
 <!-- HOME -->
 <div class="page active" id="page-home">
@@ -233,6 +298,7 @@
       <button class="btn btn-accent btn-sm" id="a2hs-btn" onclick="addToHome()">Добавить</button>
       <button class="a2hs-close" onclick="dismissA2hs()" aria-label="×">×</button>
     </div>
+    <div class="gift-tile" id="gift-tile" onclick="openGift()"><div class="gt-ico">🎁</div><div><b id="gt-title"></b><span id="gt-sub"></span></div></div>
     <div class="ny-banner" id="ny-banner">
       <svg width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L80 45 H65 L88 75 H12 L35 45 H20 Z" fill="#fff"/><rect x="44" y="75" width="12" height="16" fill="#fff"/></svg>
       <div class="ny-banner-kicker" id="ny-kicker"></div>
@@ -776,6 +842,7 @@ function applyLang() {
   safeText("home-hi", t("welcomeHi"));
   safeText("ny-kicker", t(new Date() < new Date(2027, 0, 1) ? "nyKickerBefore" : "nyKickerAfter"));
   safeText("ny-text", t("nyText"));
+  if (typeof promoText === "function" && promoActive()) promoText();
   safeText("ny-note", new Date() < new Date(2027, 0, 2) ? t("nyHoliday") : "");
   safeText("home-appt-title", t("nearVisit"));
   safeText("quick-book", t("quickBook"));
@@ -920,6 +987,85 @@ function decodeStartParam() {
   }
 }
 
+
+// ── НОВОГОДНИЙ ПОДАРОК (акция) ─────────────────────────────
+// Пуш из бота ведёт сюда кнопкой t.me/AsterService_bot/cabinet?startapp=gift.
+// PROMO_ON = false прячет подарок сразу; иначе он сам уходит после PROMO_UNTIL.
+// Тексты в [скобках] — заглушки до утверждения условий акции.
+const PROMO_ON = true;
+const PROMO_UNTIL = new Date(2027, 0, 15);
+const PROMO = {
+  code: "NY2027",
+  ru: { title: "Подарочный сертификат", tap: "Нажмите, чтобы открыть", forName: "для", tileTitle: "Ваш новогодний подарок", tileSub: "Нажмите, чтобы открыть сертификат",
+    kicker: "С Новым 2027 годом!", amount: "−[XX]%", what: "на [вид работ]",
+    hello: "Спасибо, что доверяете нам свой автомобиль! Дарим вам новогоднюю скидку.",
+    rules: ["Действует с [дата] по [дата]", "Филиалы: [все 7 филиалов]", "Назовите код при записи или на ресепшене", "Не суммируется с другими акциями [уточнить]"],
+    codeLabel: "Код", btn: "📅 Записаться со скидкой" },
+  uz: { title: "Sovg'a sertifikati", tap: "Ochish uchun bosing", forName: "", tileTitle: "Yangi yil sovg'angiz", tileSub: "Sertifikatni ochish uchun bosing",
+    kicker: "Yangi 2027-yil muborak!", amount: "−[XX]%", what: "[ish turi] uchun",
+    hello: "Avtomobilingizni bizga ishonganingiz uchun rahmat! Sizga yangi yil chegirmasini sovg'a qilamiz.",
+    rules: ["[sana] dan [sana] gacha amal qiladi", "Filiallar: [barcha 7 filial]", "Yozilishda yoki qabulxonada kodni ayting", "Boshqa aksiyalar bilan qo'shilmaydi [aniqlash]"],
+    codeLabel: "Kod", btn: "📅 Chegirma bilan yozilish" }
+};
+function promoActive() { return PROMO_ON && new Date() < PROMO_UNTIL; }
+function promoText() {
+  const p = PROMO[currentLang] || PROMO.ru;
+  const name = (profile && profile.name) || (tgUser && tgUser.first_name) || "";
+  safeText("gc-title", p.title);
+  safeText("gc-name", "");
+  const gn = document.getElementById("gc-name");
+  if (gn && name) { gn.innerHTML = ""; if (p.forName) gn.append(p.forName + " "); const b = document.createElement("b"); b.textContent = name; gn.appendChild(b); }
+  safeText("gc-tap", p.tap);
+  safeText("gt-title", p.tileTitle); safeText("gt-sub", p.tileSub);
+  safeText("gk-kicker", p.kicker); safeText("gk-title", p.title); safeText("gk-amount", p.amount);
+  safeText("gk-what", p.what); safeText("gk-hello", p.hello);
+  safeText("gk-code-l", p.codeLabel); safeText("gk-code", PROMO.code); safeText("gk-btn", p.btn);
+  const ul = document.getElementById("gk-rules");
+  if (ul) { ul.innerHTML = ""; p.rules.forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); }); }
+}
+function openGift() {
+  if (!promoActive()) return;
+  promoText();
+  const ov = document.getElementById("gift-ov");
+  const sn = document.getElementById("gift-snow");
+  if (!sn.childElementCount) for (let i = 0; i < 22; i++) {
+    const f = document.createElement("div"); const size = 3 + (i * 7) % 5;
+    f.className = "ny-flake";
+    f.style.cssText = `left:${(i * 41) % 100}%;width:${size}px;height:${size}px;opacity:${0.4 + (i % 4) * 0.12};animation-duration:${7 + (i * 3) % 8}s;animation-delay:-${(i * 5) % 12}s`;
+    sn.appendChild(f);
+  }
+  document.getElementById("gift-cert").classList.remove("opening");
+  document.getElementById("gift-cert").style.display = "";
+  document.getElementById("gift-card").classList.remove("show");
+  ov.classList.add("show");
+  try { clientLog("gift_view", {}); } catch (e) {}
+}
+function openGiftCard() {
+  const c = document.getElementById("gift-cert");
+  c.classList.add("opening");
+  try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  setTimeout(() => {
+    c.style.display = "none";
+    document.getElementById("gift-card").classList.add("show");
+    const cols = ["#F2D58A", "#E0473C", "#3FA36B", "#ffffff", "#4F8FE0"];
+    for (let i = 0; i < 40; i++) {
+      const d = document.createElement("div"); d.className = "gk-confetti";
+      d.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
+      document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
+    }
+    try { clientLog("gift_open", {}); } catch (e) {}
+  }, 550);
+}
+function closeGift() { document.getElementById("gift-ov").classList.remove("show"); }
+function promoInit() {
+  if (!promoActive()) return;
+  document.body.classList.add("promo-on");
+  promoText();
+  let sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (!sp) { const u = new URLSearchParams(location.search); sp = u.get("startapp") || u.get("tgWebAppStartParam") || ""; }
+  if (sp === "gift" || location.hash === "#gift") setTimeout(openGift, 400);
+}
+
 // ── INIT ──────────────────────────────────────────────────
 function asterInit() {
   if (tgUser) document.getElementById("header-user").textContent = tgUser.first_name;
@@ -939,6 +1085,7 @@ function asterInit() {
     loadProfile();
   }
   applyLang();
+  promoInit();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", asterInit);
 else asterInit();
