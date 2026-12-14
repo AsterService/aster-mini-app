@@ -181,6 +181,8 @@
   body.festive .ny-banner { display: block; position: relative; overflow: hidden; background: #1F5C45; color: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; }
   .ny-banner svg { position: absolute; right: -14px; top: -10px; opacity: .18; }
   .ny-banner-kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #F2D58A; font-weight: 600; }
+  .ny-banner-note { font-size: 13px; opacity: .9; margin-top: 8px; line-height: 1.4; position: relative; }
+  .ny-banner-note:empty { display: none; }
   .ny-banner-text { font-size: 18px; font-weight: 700; margin-top: 6px; line-height: 1.25; position: relative; }
   body.festive .quick-btn { border: 1.5px solid #E7C76F; }
   body.festive .btn-primary { background: #B3262E; }
@@ -235,6 +237,7 @@
       <svg width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L80 45 H65 L88 75 H12 L35 45 H20 Z" fill="#fff"/><rect x="44" y="75" width="12" height="16" fill="#fff"/></svg>
       <div class="ny-banner-kicker" id="ny-kicker"></div>
       <div class="ny-banner-text" id="ny-text"></div>
+      <div class="ny-banner-note" id="ny-note"></div>
     </div>
     <div class="section-title">Быстрые действия</div>
     <div class="quick-grid">
@@ -576,6 +579,7 @@ TIME_SLOTS.push("20:00");
 // FESTIVE = false выключает всё сразу; иначе оформление само уходит после FESTIVE_UNTIL.
 const FESTIVE = true;
 const FESTIVE_UNTIL = new Date(2027, 0, 15); // 15 января 2027
+const CLOSED_DAYS = ["2027-01-01"]; // выходные дни: запись на них недоступна
 (function initFestive() {
   if (!FESTIVE || new Date() >= FESTIVE_UNTIL) return;
   document.body.classList.add("festive");
@@ -614,6 +618,7 @@ const I18N = {
     nyKickerBefore: "С наступающим 2027 годом!",
     nyKickerAfter: "С Новым 2027 годом!",
     nyText: "Подготовьте авто к зиме вместе с Aster Service",
+    nyHoliday: "1 января — выходной, филиалы не работают.",
     quickBook: "Записаться на сервис", quickHistory: "История ремонта",
     quickCall: "Обратный звонок", quickBranches: "Наши филиалы",
     nearVisit: "Ближайший визит",
@@ -682,6 +687,7 @@ const I18N = {
     nyKickerBefore: "Kirib kelayotgan 2027-yil bilan!",
     nyKickerAfter: "Yangi 2027-yil bilan!",
     nyText: "Avtomobilingizni qishga Aster Service bilan tayyorlang",
+    nyHoliday: "1-yanvar — dam olish kuni, filiallar ishlamaydi.",
     quickBook: "Servisga yozilish", quickHistory: "Ta'mirlash tarixi",
     quickCall: "Qayta qo'ng'iroq", quickBranches: "Bizning filiallar",
     nearVisit: "Yaqin tashrif",
@@ -770,6 +776,7 @@ function applyLang() {
   safeText("home-hi", t("welcomeHi"));
   safeText("ny-kicker", t(new Date() < new Date(2027, 0, 1) ? "nyKickerBefore" : "nyKickerAfter"));
   safeText("ny-text", t("nyText"));
+  safeText("ny-note", new Date() < new Date(2027, 0, 2) ? t("nyHoliday") : "");
   safeText("home-appt-title", t("nearVisit"));
   safeText("quick-book", t("quickBook"));
   safeText("quick-history", t("quickHistory"));
@@ -1744,6 +1751,7 @@ async function loadSlots() {
     const limit = now.getHours() * 60 + now.getMinutes() + 60;
     slots = slots.filter(s => { const p = s.split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]) > limit; });
   }
+  if (CLOSED_DAYS.indexOf(date) !== -1) slots = []; // праздничные выходные
   if (!slots.length) {
     timeSel.innerHTML = '<option value="">' + t("slotNone") + '</option>';
     return;
