@@ -169,6 +169,22 @@
   .a2hs-text span { font-size: 11px; color: #6B7280; }
   .a2hs .btn-sm { margin-bottom: 0; }
   .a2hs-close { background: none; border: none; color: #9CA3AF; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  /* НОВОГОДНЕЕ ОФОРМЛЕНИЕ: включается флагом FESTIVE в скрипте, само выключается после FESTIVE_UNTIL */
+  .ny-snow, .ny-garland, .ny-banner { display: none; }
+  body.festive { background: #EEF3F8; }
+  body.festive .ny-snow { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+  .ny-flake { position: absolute; top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px rgba(15,23,42,.3); animation: ny-fall linear infinite; }
+  @keyframes ny-fall { to { transform: translateY(110vh); } }
+  body.festive .ny-garland { display: flex; justify-content: space-around; position: absolute; left: 0; right: 0; bottom: -7px; padding: 0 8px; pointer-events: none; }
+  .ny-bulb { width: 9px; height: 13px; border-radius: 50% 50% 45% 45%; animation: ny-blink 1.6s ease-in-out infinite; }
+  @keyframes ny-blink { 50% { opacity: .35; } }
+  body.festive .ny-banner { display: block; position: relative; overflow: hidden; background: #1F5C45; color: #fff; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; }
+  .ny-banner svg { position: absolute; right: -14px; top: -10px; opacity: .18; }
+  .ny-banner-kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #F2D58A; font-weight: 600; }
+  .ny-banner-text { font-size: 18px; font-weight: 700; margin-top: 6px; line-height: 1.25; position: relative; }
+  body.festive .quick-btn { border: 1.5px solid #E7C76F; }
+  body.festive .btn-primary { background: #B3262E; }
+  @media (prefers-reduced-motion: reduce) { .ny-flake, .ny-bulb { animation: none; } .ny-snow { display: none !important; } }
 </style>
 </head>
 <body>
@@ -188,7 +204,9 @@
     </div>
     <div class="header-user" id="header-user"></div>
   </div>
+  <div class="ny-garland" id="ny-garland" aria-hidden="true"></div>
 </div>
+<div class="ny-snow" id="ny-snow" aria-hidden="true"></div>
 
 <!-- HOME -->
 <div class="page active" id="page-home">
@@ -212,6 +230,11 @@
       <div class="a2hs-text"><b id="a2hs-title">Добавьте на рабочий стол</b><span id="a2hs-sub">Открывайте Aster Service в одно касание</span></div>
       <button class="btn btn-accent btn-sm" id="a2hs-btn" onclick="addToHome()">Добавить</button>
       <button class="a2hs-close" onclick="dismissA2hs()" aria-label="×">×</button>
+    </div>
+    <div class="ny-banner" id="ny-banner">
+      <svg width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5 L80 45 H65 L88 75 H12 L35 45 H20 Z" fill="#fff"/><rect x="44" y="75" width="12" height="16" fill="#fff"/></svg>
+      <div class="ny-banner-kicker" id="ny-kicker"></div>
+      <div class="ny-banner-text" id="ny-text"></div>
     </div>
     <div class="section-title">Быстрые действия</div>
     <div class="quick-grid">
@@ -549,6 +572,31 @@ for (let h = 9; h < 20; h++) {
 }
 TIME_SLOTS.push("20:00");
 
+// ── НОВОГОДНЕЕ ОФОРМЛЕНИЕ ──────────────────────────────────
+// FESTIVE = false выключает всё сразу; иначе оформление само уходит после FESTIVE_UNTIL.
+const FESTIVE = true;
+const FESTIVE_UNTIL = new Date(2027, 0, 15); // 15 января 2027
+(function initFestive() {
+  if (!FESTIVE || new Date() >= FESTIVE_UNTIL) return;
+  document.body.classList.add("festive");
+  const snow = document.getElementById("ny-snow");
+  for (let i = 0; i < 26; i++) {
+    const f = document.createElement("div");
+    const size = 3 + (i * 7) % 5;
+    f.className = "ny-flake";
+    f.style.cssText = `left:${(i * 37) % 100}%;width:${size}px;height:${size}px;opacity:${0.5 + (i % 4) * 0.12};animation-duration:${7 + (i * 3) % 8}s;animation-delay:-${(i * 5) % 12}s`;
+    snow.appendChild(f);
+  }
+  const colors = ["#E0473C", "#F2C14E", "#3FA36B", "#4F8FE0"];
+  const garland = document.getElementById("ny-garland");
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement("div");
+    b.className = "ny-bulb";
+    b.style.cssText = `background:${colors[i % 4]};box-shadow:0 0 8px ${colors[i % 4]};animation-delay:${(i % 4) * 0.4}s`;
+    garland.appendChild(b);
+  }
+})();
+
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const tgUser = tg?.initDataUnsafe?.user;
@@ -563,6 +611,9 @@ const I18N = {
     home: "Главная", schedule: "Запись", history: "История",
     contacts: "Филиалы", profile: "Профиль",
     welcomeHi: "Добро пожаловать 👋",
+    nyKickerBefore: "С наступающим 2027 годом!",
+    nyKickerAfter: "С Новым 2027 годом!",
+    nyText: "Подготовьте авто к зиме вместе с Aster Service",
     quickBook: "Записаться на сервис", quickHistory: "История ремонта",
     quickCall: "Обратный звонок", quickBranches: "Наши филиалы",
     nearVisit: "Ближайший визит",
@@ -628,6 +679,9 @@ const I18N = {
     home: "Asosiy", schedule: "Yozuv", history: "Tarix",
     contacts: "Filiallar", profile: "Profil",
     welcomeHi: "Xush kelibsiz 👋",
+    nyKickerBefore: "Kirib kelayotgan 2027-yil bilan!",
+    nyKickerAfter: "Yangi 2027-yil bilan!",
+    nyText: "Avtomobilingizni qishga Aster Service bilan tayyorlang",
     quickBook: "Servisga yozilish", quickHistory: "Ta'mirlash tarixi",
     quickCall: "Qayta qo'ng'iroq", quickBranches: "Bizning filiallar",
     nearVisit: "Yaqin tashrif",
@@ -714,6 +768,8 @@ function applyLang() {
 
   // Главная
   safeText("home-hi", t("welcomeHi"));
+  safeText("ny-kicker", t(new Date() < new Date(2027, 0, 1) ? "nyKickerBefore" : "nyKickerAfter"));
+  safeText("ny-text", t("nyText"));
   safeText("home-appt-title", t("nearVisit"));
   safeText("quick-book", t("quickBook"));
   safeText("quick-history", t("quickHistory"));
