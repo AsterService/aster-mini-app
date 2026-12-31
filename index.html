@@ -227,7 +227,8 @@
   .gk-rules li { padding: 7px 0 7px 22px; border-top: 1px dashed rgba(242,213,138,.45); position: relative; }
   .gk-rules li:before { content: "✦"; position: absolute; left: 2px; color: #F2D58A; }
   .gk-code { display: flex; justify-content: space-between; border: 1.5px dashed #E7C76F; border-radius: 10px; padding: 9px 12px; margin-top: 10px; font-size: 13px; }
-  .gk-code b { color: #F2D58A; letter-spacing: .06em; }
+  .gk-code b { color: #F2D58A; letter-spacing: .1em; font-size: 17px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .gk-code { align-items: center; margin-top: 14px; }
   .gk-btn { width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 12px; background: #B3262E; color: #fff; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
   .gk-confetti { position: fixed; top: -10px; width: 8px; height: 12px; z-index: 301; pointer-events: none; animation: gk-drop linear forwards; }
   @keyframes gk-drop { to { transform: translateY(110vh) rotate(720deg); } }
@@ -270,6 +271,7 @@
       <div class="gk-title" id="gk-title"></div>
       <div class="gk-amount" id="gk-amount"></div>
       <div class="gk-what" id="gk-what"></div>
+      <div class="gk-code" id="gk-code-box"><span id="gk-code-l"></span><b id="gk-code"></b></div>
       <div class="gk-hello" id="gk-hello"></div>
       <div class="gk-bonus" id="gk-bonus"></div>
       <ul class="gk-rules" id="gk-rules"></ul>
@@ -997,17 +999,27 @@ function decodeStartParam() {
 // Тексты в [скобках] — заглушки до утверждения условий акции.
 const PROMO_ON = true;
 const PROMO_UNTIL = new Date(2027, 1, 1); // ваучер действует по 31.01.2027 включительно
+// Личный код ваучера: Telegram id клиента в base32 Crockford (без I, L, O, U, чтобы не путать с 1 и 0).
+// Один и тот же у клиента при каждом открытии, у разных клиентов разный, обратно раскодируется в tgId.
+function promoCode() {
+  let n = tgUser && tgUser.id ? Number(tgUser.id) : 0;
+  if (!n) return "";
+  const A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  let c = "";
+  while (n > 0) { c = A[n % 32] + c; n = Math.floor(n / 32); }
+  return "NY-" + c.replace(/(.{4})(?=.)/, "$1-");
+}
 const PROMO = {
   ru: { title: "Новогодний ваучер", tap: "Нажмите, чтобы открыть", forName: "для", tileTitle: "Ваш новогодний подарок", tileSub: "Ваучер на бесплатную диагностику",
     kicker: "С Новым 2027 годом!", amount: "Бесплатно", what: "комплексная диагностика автомобиля",
     hello: "Пусть 2027 год будет добрым, а дороги лёгкими и безопасными. Спасибо, что доверяете нам свой автомобиль!",
     bonus: "🎁 Бонус при визите: полный бак зимней стеклоомывающей жидкости",
-    rules: ["Действует до 31 января 2027 года", "Во всех филиалах Aster Service, по предварительной записи", "Покажите ваучер мастеру-приёмщику", "Один ваучер на клиента. Ремонт и запчасти оплачиваются отдельно", "1 января филиалы не работают"], btn: "📅 Записаться на диагностику" },
+    rules: ["Действует до 31 января 2027 года", "Во всех филиалах Aster Service, по предварительной записи", "Покажите ваучер или назовите код мастеру-приёмщику", "Один ваучер на клиента. Ремонт и запчасти оплачиваются отдельно", "1 января филиалы не работают"], codeLabel: "Код ваучера", btn: "📅 Записаться на диагностику" },
   uz: { title: "Yangi yil vaucheri", tap: "Ochish uchun bosing", forName: "", tileTitle: "Yangi yil sovg'angiz", tileSub: "Bepul diagnostika vaucheri",
     kicker: "Yangi 2027-yil muborak!", amount: "Bepul", what: "avtomobilni kompleks diagnostika qilish",
     hello: "2027-yil xayrli, yo'llaringiz oson va xavfsiz bo'lsin. Avtomobilingizni bizga ishonganingiz uchun rahmat!",
     bonus: "🎁 Tashrif bonusi: to'la bak qishki oyna yuvish suyuqligi",
-    rules: ["2027-yil 31-yanvargacha amal qiladi", "Aster Service'ning barcha filiallarida, oldindan yozilish orqali", "Vaucherni qabul ustasiga ko'rsating", "Har bir mijozga bitta vaucher. Ta'mirlash va ehtiyot qismlar alohida to'lanadi", "1-yanvar kuni filiallar ishlamaydi"], btn: "📅 Diagnostikaga yozilish" }
+    rules: ["2027-yil 31-yanvargacha amal qiladi", "Aster Service'ning barcha filiallarida, oldindan yozilish orqali", "Vaucherni ko'rsating yoki kodni qabul ustasiga ayting", "Har bir mijozga bitta vaucher. Ta'mirlash va ehtiyot qismlar alohida to'lanadi", "1-yanvar kuni filiallar ishlamaydi"], codeLabel: "Vaucher kodi", btn: "📅 Diagnostikaga yozilish" }
 };
 function promoActive() { return PROMO_ON && new Date() < PROMO_UNTIL; }
 function promoText() {
@@ -1021,7 +1033,7 @@ function promoText() {
   safeText("gt-title", p.tileTitle); safeText("gt-sub", p.tileSub);
   safeText("gk-kicker", p.kicker); safeText("gk-title", p.title); safeText("gk-amount", p.amount);
   safeText("gk-what", p.what); safeText("gk-hello", p.hello);
-  safeText("gk-bonus", p.bonus); safeText("gk-btn", p.btn);
+  safeText("gk-bonus", p.bonus); safeText("gk-code-l", p.codeLabel); safeText("gk-code", promoCode()); document.getElementById("gk-code-box").style.display = promoCode() ? "" : "none"; safeText("gk-btn", p.btn);
   const ul = document.getElementById("gk-rules");
   if (ul) { ul.innerHTML = ""; p.rules.filter((r, i) => i < 4 || new Date() < new Date(2027, 0, 2)).forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); }); }
 }
@@ -1040,7 +1052,7 @@ function openGift() {
   document.getElementById("gift-cert").style.display = "";
   document.getElementById("gift-card").classList.remove("show");
   ov.classList.add("show");
-  try { clientLog("gift_view", { phone: (profile && profile.phone) || "" }); } catch (e) {}
+  try { clientLog("gift_view", { phone: (profile && profile.phone) || "", code: promoCode() }); } catch (e) {}
 }
 function openGiftCard() {
   const c = document.getElementById("gift-cert");
@@ -1055,7 +1067,7 @@ function openGiftCard() {
       d.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
       document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
     }
-    try { clientLog("gift_open", { phone: (profile && profile.phone) || "" }); } catch (e) {}
+    try { clientLog("gift_open", { phone: (profile && profile.phone) || "", code: promoCode() }); } catch (e) {}
   }, 550);
 }
 function closeGift() { document.getElementById("gift-ov").classList.remove("show"); }
