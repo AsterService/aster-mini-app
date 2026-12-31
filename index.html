@@ -193,7 +193,8 @@
   .gift-tile .gt-ico { font-size: 30px; animation: gift-wiggle 2.4s ease-in-out infinite; }
   .gift-tile b { display: block; font-size: 15px; } .gift-tile span { font-size: 12px; opacity: .85; }
   @keyframes gift-wiggle { 0%,80%,100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
-  .gift-ov { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 30%, #2B7357, #133628 75%); overflow-y: auto; }
+  .gift-ov { position: fixed; inset: 0; z-index: 300; display: none; align-items: flex-start; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 30%, #2B7357, #133628 75%); overflow-y: auto; }
+  .gift-cert, .gift-card { margin: auto; }
   .gift-ov.show { display: flex; animation: gift-fade .35s ease; }
   @keyframes gift-fade { from { opacity: 0; } }
   .gift-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.15); color: #fff; font-size: 22px; cursor: pointer; z-index: 2; }
@@ -217,9 +218,11 @@
   .gift-card .gk-in { border: 1px solid rgba(242,213,138,.6); border-radius: 13px; padding: 18px 18px 16px; }
   .gk-kicker { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #F2D58A; font-weight: 700; margin-top: 4px; }
   .gk-title { font-family: Georgia, serif; font-size: 24px; font-weight: 700; margin-top: 4px; }
-  .gk-amount { font-size: 64px; font-weight: 800; color: #F2D58A; line-height: 1.05; text-shadow: 0 3px 0 #B3262E; margin-top: 6px; }
+  .gk-amount { font-size: 46px; font-weight: 800; color: #F2D58A; line-height: 1.05; text-shadow: 0 3px 0 #B3262E; margin-top: 6px; }
   .gk-what { font-size: 15px; margin-top: 2px; }
   .gk-hello { font-size: 13px; opacity: .9; line-height: 1.45; margin-top: 12px; }
+  .gk-bonus { margin-top: 12px; background: rgba(242,213,138,.16); border: 1px solid rgba(242,213,138,.55); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; color: #F7E3A1; }
+  .gk-amount.word { font-size: 46px; }
   .gk-rules { list-style: none; text-align: left; margin-top: 12px; font-size: 13px; }
   .gk-rules li { padding: 7px 0 7px 22px; border-top: 1px dashed rgba(242,213,138,.45); position: relative; }
   .gk-rules li:before { content: "✦"; position: absolute; left: 2px; color: #F2D58A; }
@@ -268,8 +271,8 @@
       <div class="gk-amount" id="gk-amount"></div>
       <div class="gk-what" id="gk-what"></div>
       <div class="gk-hello" id="gk-hello"></div>
+      <div class="gk-bonus" id="gk-bonus"></div>
       <ul class="gk-rules" id="gk-rules"></ul>
-      <div class="gk-code"><span id="gk-code-l"></span><b id="gk-code"></b></div>
       <button class="gk-btn" id="gk-btn" onclick="closeGift();goTo('schedule')"></button>
     </div>
   </div>
@@ -993,19 +996,18 @@ function decodeStartParam() {
 // PROMO_ON = false прячет подарок сразу; иначе он сам уходит после PROMO_UNTIL.
 // Тексты в [скобках] — заглушки до утверждения условий акции.
 const PROMO_ON = true;
-const PROMO_UNTIL = new Date(2027, 0, 15);
+const PROMO_UNTIL = new Date(2027, 1, 1); // ваучер действует по 31.01.2027 включительно
 const PROMO = {
-  code: "NY2027",
-  ru: { title: "Подарочный сертификат", tap: "Нажмите, чтобы открыть", forName: "для", tileTitle: "Ваш новогодний подарок", tileSub: "Нажмите, чтобы открыть сертификат",
-    kicker: "С Новым 2027 годом!", amount: "−[XX]%", what: "на [вид работ]",
-    hello: "Спасибо, что доверяете нам свой автомобиль! Дарим вам новогоднюю скидку.",
-    rules: ["Действует с [дата] по [дата]", "Филиалы: [все 7 филиалов]", "Назовите код при записи или на ресепшене", "Не суммируется с другими акциями [уточнить]"],
-    codeLabel: "Код", btn: "📅 Записаться со скидкой" },
-  uz: { title: "Sovg'a sertifikati", tap: "Ochish uchun bosing", forName: "", tileTitle: "Yangi yil sovg'angiz", tileSub: "Sertifikatni ochish uchun bosing",
-    kicker: "Yangi 2027-yil muborak!", amount: "−[XX]%", what: "[ish turi] uchun",
-    hello: "Avtomobilingizni bizga ishonganingiz uchun rahmat! Sizga yangi yil chegirmasini sovg'a qilamiz.",
-    rules: ["[sana] dan [sana] gacha amal qiladi", "Filiallar: [barcha 7 filial]", "Yozilishda yoki qabulxonada kodni ayting", "Boshqa aksiyalar bilan qo'shilmaydi [aniqlash]"],
-    codeLabel: "Kod", btn: "📅 Chegirma bilan yozilish" }
+  ru: { title: "Новогодний ваучер", tap: "Нажмите, чтобы открыть", forName: "для", tileTitle: "Ваш новогодний подарок", tileSub: "Ваучер на бесплатную диагностику",
+    kicker: "С Новым 2027 годом!", amount: "Бесплатно", what: "комплексная диагностика автомобиля",
+    hello: "Пусть 2027 год будет добрым, а дороги лёгкими и безопасными. Спасибо, что доверяете нам свой автомобиль!",
+    bonus: "🎁 Бонус при визите: полный бак зимней стеклоомывающей жидкости",
+    rules: ["Действует до 31 января 2027 года", "Во всех филиалах Aster Service, по предварительной записи", "Покажите ваучер мастеру-приёмщику", "Один ваучер на клиента. Ремонт и запчасти оплачиваются отдельно", "1 января филиалы не работают"], btn: "📅 Записаться на диагностику" },
+  uz: { title: "Yangi yil vaucheri", tap: "Ochish uchun bosing", forName: "", tileTitle: "Yangi yil sovg'angiz", tileSub: "Bepul diagnostika vaucheri",
+    kicker: "Yangi 2027-yil muborak!", amount: "Bepul", what: "avtomobilni kompleks diagnostika qilish",
+    hello: "2027-yil xayrli, yo'llaringiz oson va xavfsiz bo'lsin. Avtomobilingizni bizga ishonganingiz uchun rahmat!",
+    bonus: "🎁 Tashrif bonusi: to'la bak qishki oyna yuvish suyuqligi",
+    rules: ["2027-yil 31-yanvargacha amal qiladi", "Aster Service'ning barcha filiallarida, oldindan yozilish orqali", "Vaucherni qabul ustasiga ko'rsating", "Har bir mijozga bitta vaucher. Ta'mirlash va ehtiyot qismlar alohida to'lanadi", "1-yanvar kuni filiallar ishlamaydi"], btn: "📅 Diagnostikaga yozilish" }
 };
 function promoActive() { return PROMO_ON && new Date() < PROMO_UNTIL; }
 function promoText() {
@@ -1019,9 +1021,9 @@ function promoText() {
   safeText("gt-title", p.tileTitle); safeText("gt-sub", p.tileSub);
   safeText("gk-kicker", p.kicker); safeText("gk-title", p.title); safeText("gk-amount", p.amount);
   safeText("gk-what", p.what); safeText("gk-hello", p.hello);
-  safeText("gk-code-l", p.codeLabel); safeText("gk-code", PROMO.code); safeText("gk-btn", p.btn);
+  safeText("gk-bonus", p.bonus); safeText("gk-btn", p.btn);
   const ul = document.getElementById("gk-rules");
-  if (ul) { ul.innerHTML = ""; p.rules.forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); }); }
+  if (ul) { ul.innerHTML = ""; p.rules.filter((r, i) => i < 4 || new Date() < new Date(2027, 0, 2)).forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); }); }
 }
 function openGift() {
   if (!promoActive()) return;
@@ -1038,7 +1040,7 @@ function openGift() {
   document.getElementById("gift-cert").style.display = "";
   document.getElementById("gift-card").classList.remove("show");
   ov.classList.add("show");
-  try { clientLog("gift_view", {}); } catch (e) {}
+  try { clientLog("gift_view", { phone: (profile && profile.phone) || "" }); } catch (e) {}
 }
 function openGiftCard() {
   const c = document.getElementById("gift-cert");
@@ -1053,7 +1055,7 @@ function openGiftCard() {
       d.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % 5]};animation-duration:${1.6 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s`;
       document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
     }
-    try { clientLog("gift_open", {}); } catch (e) {}
+    try { clientLog("gift_open", { phone: (profile && profile.phone) || "" }); } catch (e) {}
   }, 550);
 }
 function closeGift() { document.getElementById("gift-ov").classList.remove("show"); }
