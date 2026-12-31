@@ -999,15 +999,16 @@ function decodeStartParam() {
 // Тексты в [скобках] — заглушки до утверждения условий акции.
 const PROMO_ON = true;
 const PROMO_UNTIL = new Date(2027, 1, 1); // ваучер действует по 31.01.2027 включительно
-// Личный код ваучера: Telegram id клиента в base32 Crockford (без I, L, O, U, чтобы не путать с 1 и 0).
-// Один и тот же у клиента при каждом открытии, у разных клиентов разный, обратно раскодируется в tgId.
+// Личный код ваучера (NY + 4 цифры) выдаёт рассылка: у каждого клиента свой, список «код – клиент» хранится в листе «Ваучеры».
+// Код приходит в ссылке кнопки (startapp=gift_NY4827) и запоминается, чтобы плитка на главной показывала его же.
 function promoCode() {
-  let n = tgUser && tgUser.id ? Number(tgUser.id) : 0;
-  if (!n) return "";
-  const A = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-  let c = "";
-  while (n > 0) { c = A[n % 32] + c; n = Math.floor(n / 32); }
-  return "NY-" + c.replace(/(.{4})(?=.)/, "$1-");
+  let sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (!sp) { const u = new URLSearchParams(location.search); sp = u.get("startapp") || u.get("tgWebAppStartParam") || ""; }
+  const m = String(sp).match(/^gift[_-](NY\d{4})$/i);
+  try {
+    if (m) localStorage.setItem("aster_voucher", m[1].toUpperCase());
+    return localStorage.getItem("aster_voucher") || "";
+  } catch (e) { return m ? m[1].toUpperCase() : ""; }
 }
 const PROMO = {
   ru: { title: "Новогодний ваучер", tap: "Нажмите, чтобы открыть", forName: "для", tileTitle: "Ваш новогодний подарок", tileSub: "Ваучер на бесплатную диагностику",
@@ -1077,7 +1078,7 @@ function promoInit() {
   promoText();
   let sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
   if (!sp) { const u = new URLSearchParams(location.search); sp = u.get("startapp") || u.get("tgWebAppStartParam") || ""; }
-  if (sp === "gift" || location.hash === "#gift") setTimeout(openGift, 400);
+  if (/^gift([_-]NY\d{4})?$/i.test(sp) || location.hash === "#gift") setTimeout(openGift, 400);
 }
 
 // ── INIT ──────────────────────────────────────────────────
