@@ -275,7 +275,7 @@
       <div class="gk-hello" id="gk-hello"></div>
       <div class="gk-bonus" id="gk-bonus"></div>
       <ul class="gk-rules" id="gk-rules"></ul>
-      <button class="gk-btn" id="gk-btn" onclick="closeGift();goTo('schedule')"></button>
+      <button class="gk-btn" id="gk-btn" onclick="promoBook()"></button>
     </div>
   </div>
 </div>
@@ -385,6 +385,7 @@
         </div>
       </div>
     </div>
+    <div id="s-voucher" style="display:none;background:#1F5C45;color:#F7E3A1;border:1.5px solid #E7C76F;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:14px"></div>
     <div id="s-summary" class="sum-box" style="display:none"></div>
     <div class="form-field">
       <label class="form-label" id="s-reason-label">Причина обращения</label>
@@ -1015,12 +1016,12 @@ const PROMO = {
     kicker: "С Новым 2027 годом!", amount: "Бесплатно", what: "комплексная диагностика автомобиля",
     hello: "Пусть 2027 год будет добрым, а дороги лёгкими и безопасными. Спасибо, что доверяете нам свой автомобиль!",
     bonus: "🎁 Бонус при визите: полный бак зимней стеклоомывающей жидкости",
-    rules: ["Действует до 31 января 2027 года", "Во всех филиалах Aster Service, по предварительной записи", "Покажите ваучер или назовите код мастеру-приёмщику", "Один ваучер на клиента. Ремонт и запчасти оплачиваются отдельно", "1 января филиалы не работают"], codeLabel: "Код ваучера", btn: "📅 Записаться на диагностику" },
+    rules: ["Действует до 31 января 2027 года", "Во всех филиалах Aster Service, по предварительной записи", "Покажите ваучер или назовите код мастеру-приёмщику", "Один ваучер на клиента. Ремонт и запчасти оплачиваются отдельно", "1 января филиалы не работают"], codeLabel: "Код ваучера", btn: "📅 Записаться на диагностику", reason: "Бесплатная комплексная диагностика по новогоднему ваучеру" },
   uz: { title: "Yangi yil vaucheri", tap: "Ochish uchun bosing", forName: "", tileTitle: "Yangi yil sovg'angiz", tileSub: "Bepul diagnostika vaucheri",
     kicker: "Yangi 2027-yil muborak!", amount: "Bepul", what: "avtomobilni kompleks diagnostika qilish",
     hello: "2027-yil xayrli, yo'llaringiz oson va xavfsiz bo'lsin. Avtomobilingizni bizga ishonganingiz uchun rahmat!",
     bonus: "🎁 Tashrif bonusi: to'la bak qishki oyna yuvish suyuqligi",
-    rules: ["2027-yil 31-yanvargacha amal qiladi", "Aster Service'ning barcha filiallarida, oldindan yozilish orqali", "Vaucherni ko'rsating yoki kodni qabul ustasiga ayting", "Har bir mijozga bitta vaucher. Ta'mirlash va ehtiyot qismlar alohida to'lanadi", "1-yanvar kuni filiallar ishlamaydi"], codeLabel: "Vaucher kodi", btn: "📅 Diagnostikaga yozilish" }
+    rules: ["2027-yil 31-yanvargacha amal qiladi", "Aster Service'ning barcha filiallarida, oldindan yozilish orqali", "Vaucherni ko'rsating yoki kodni qabul ustasiga ayting", "Har bir mijozga bitta vaucher. Ta'mirlash va ehtiyot qismlar alohida to'lanadi", "1-yanvar kuni filiallar ishlamaydi"], codeLabel: "Vaucher kodi", btn: "📅 Diagnostikaga yozilish", reason: "Yangi yil vaucheri bo'yicha bepul kompleks diagnostika" }
 };
 function promoActive() { return PROMO_ON && new Date() < PROMO_UNTIL; }
 function promoText() {
@@ -1070,6 +1071,20 @@ function openGiftCard() {
     }
     try { clientLog("gift_open", { phone: (profile && profile.phone) || "", code: promoCode() }); } catch (e) {}
   }, 550);
+}
+let voucherPending = false, voucherMode = false;
+function promoBook() {
+  // Запись с ваучера: причина обращения заполнена заранее (с кодом), клиенту остаётся выбрать филиал, дату и время.
+  const p = PROMO[currentLang] || PROMO.ru;
+  const code = promoCode();
+  closeGift();
+  voucherPending = true;
+  goTo("schedule");
+  const r = document.getElementById("s-reason");
+  if (r) r.value = p.reason + (code ? " " + code : "");
+  const b = document.getElementById("s-voucher");
+  if (b) { b.textContent = "🎁 " + p.reason + (code ? " · " + code : ""); b.style.display = "block"; }
+  try { clientLog("gift_book", { phone: (profile && profile.phone) || "", code: code }); } catch (e) {}
 }
 function closeGift() { document.getElementById("gift-ov").classList.remove("show"); }
 function promoInit() {
@@ -1435,6 +1450,9 @@ function goTo(page) {
   if (page === "history") renderHistory();
   if (page === "profile") renderProfileView();
   if (page === "schedule") {
+    // Запись с ваучера: без подбора ТО, причина заполнена (см. promoBook). Обычный переход — как раньше.
+    if (voucherPending) { voucherMode = true; voucherPending = false; }
+    else if (voucherMode) { voucherMode = false; const vb = document.getElementById("s-voucher"); if (vb) vb.style.display = "none"; const vr = document.getElementById("s-reason"); if (vr && /NY\d{4}|ваучер|vaucher/i.test(vr.value)) vr.value = ""; renderSchedExtras(); }
     // Обновляем минимальную дату каждый раз при открытии
     const todayFresh = new Date();
     const minDate = todayFresh.toISOString().split("T")[0];
@@ -1567,7 +1585,7 @@ async function submitSchedule() {
     car: car.brand + " " + car.model, vin: car.vin,
     visitDate: date, visitTime: time,
     service: reason || "Не указана", status: "Записан",
-    note: "VIN: " + car.vin + (km ? " | Пробег: " + km + " км" : "") + (yr ? " | Год: " + yr : "") + " | Запись через Telegram бот",
+    note: "VIN: " + car.vin + (km ? " | Пробег: " + km + " км" : "") + (yr ? " | Год: " + yr : "") + " | Запись через Telegram бот" + (voucherMode ? " | Новогодний ваучер" + (promoCode() ? " " + promoCode() : "") : ""),
     fromApp: true,
     serviceIds: tot.svc ? [tot.svc.id] : [],
     conciergeRequested: tot.consOn,
@@ -1591,6 +1609,7 @@ async function submitSchedule() {
   document.getElementById("s-date").value = "";
   document.getElementById("s-time").value = "";
   document.getElementById("s-reason").value = "";
+  if (voucherMode) { voucherMode = false; const vb = document.getElementById("s-voucher"); if (vb) vb.style.display = "none"; }
   resetSchedExtras();
   goTo("home");
   initHomeScreen();
@@ -1999,13 +2018,13 @@ function renderSchedExtras() {
   const car = currentSchedCar();
   const list = modelToList(car);
   const hasCatalog = !!(catalog && catalog.services);
-  document.getElementById("to-block").style.display = list.length ? "block" : "none";
+  document.getElementById("to-block").style.display = (list.length && !voucherMode) ? "block" : "none";
   const nodata = document.getElementById("to-nodata");
-  nodata.style.display = (hasCatalog && car && !list.length) ? "block" : "none";
+  nodata.style.display = (hasCatalog && car && !list.length && !voucherMode) ? "block" : "none";
   nodata.textContent = t("toNoData");
   const cs = hasCatalog ? catalog.settings : null;
   document.getElementById("cons-block").style.display = (cs && cs.conciergeEnabled) ? "block" : "none";
-  renderToResult(list);
+  renderToResult(voucherMode ? [] : list);
   updateSummary();
 }
 
